@@ -208,6 +208,7 @@ const byDesc=(a,f)=>a.slice().sort((x,y)=>f(y)-f(x));
 function tops(){
   const u=byDesc(M.filter(m=>m.ut>0),m=>m.ua/m.ut);
   const g=byDesc(M.filter(m=>m.ga>0),m=>m.ga);
+  const gr=byDesc(M.filter(m=>m.gt>0),m=>m.ga/m.gt);
   const a=byDesc(M.filter(m=>m.aga>0),m=>m.aga);
   const ar=byDesc(M.filter(m=>m.agt>0),m=>m.aga/m.agt);
   const c=byDesc(DATA.car.map(x=>({...x,team:'car'})),x=>x.a/x.t);
@@ -216,9 +217,10 @@ function tops(){
   return `<div class="tops">
     ${topCard('一般 台数達成率','c-em',u,x=>bigPct(x.ua/x.ut),x=>`${num(x.ua)}台 / 目標${x.ut}台`,x=>pc(x.ua/x.ut))}
     ${topCard('一般 実粗利','c-bl',g,x=>bigMan(x.ga),x=>`${yen(x.ga)} ・ 目標比 ${pc(rt(x.ga,x.gt))}`,x=>man(x.ga))}
+    ${topCard('一般 粗利達成率','c-yl',gr,x=>bigPct(x.ga/x.gt),x=>`${man(x.ga)} / 目標${man(x.gt)}`,x=>pc(x.ga/x.gt))}
     ${topCard('AA 実粗利','c-bl',a,x=>bigMan(x.aga),x=>`${yen(x.aga)} ・ 落札${num(x.au)}台`,x=>man(x.aga))}
-    ${topCard('AA 粗利達成率','c-em',ar,x=>bigPct(x.aga/x.agt),x=>`${man(x.aga)} / 目標${man(x.agt)}`,x=>pc(x.aga/x.agt))}
-    ${topCard('乗用車 台数達成率','c-yl',c,x=>bigPct(x.a/x.t),x=>`${x.a}台 / 目標${x.t}台`,x=>pc(x.a/x.t))}
+    ${topCard('AA 粗利達成率','c-yl',ar,x=>bigPct(x.aga/x.agt),x=>`${man(x.aga)} / 目標${man(x.agt)}`,x=>pc(x.aga/x.agt))}
+    ${topCard('乗用車 台数達成率','c-em',c,x=>bigPct(x.a/x.t),x=>`${x.a}台 / 目標${x.t}台`,x=>pc(x.a/x.t))}
   </div>`;
 }
 
@@ -300,11 +302,13 @@ function gross(){
   const mode=rkMode.g; let list,title,note='実粗利額の大きい順です。';
   if(mode==='ga'){list=M.filter(m=>m.ga!==0||m.gt>0).map(m=>({...m,v:m.ga}));title='一般 実粗利ランキング';}
   else if(mode==='aga'){list=M.filter(m=>m.aga!==0||m.agt>0).map(m=>({...m,v:m.aga}));title='AA 実粗利ランキング';}
+  else if(mode==='gr'){list=M.filter(m=>m.gt>0).map(m=>({...m,v:m.ga/m.gt}));title='一般 粗利達成率ランキング';note='一般の粗利目標に対する達成率の順です。';}
   else if(mode==='ar'){list=M.filter(m=>m.agt>0).map(m=>({...m,v:m.aga/m.agt}));title='AA 粗利達成率ランキング';note='AAの粗利目標に対する達成率の順です。';}
   else{list=M.filter(m=>m.ga+m.aga!==0).map(m=>({...m,v:m.ga+m.aga}));title='一般+AA 実粗利ランキング';}
   list.sort((a,b)=>b.v-a.v); list.forEach((m,i)=>m.rank=i+1);
   const maxv=Math.max(...list.map(m=>m.v));
   const rows=list.filter(vis).map(m=>{
+    if(mode==='gr')return {rank:m.rank,name:m.name,team:m.team,rate:m.v,main:man(m.ga),sub:`目標 ${man(m.gt)}`};
     if(mode==='ar')return {rank:m.rank,name:m.name,team:m.team,rate:m.v,main:man(m.aga),sub:`目標 ${man(m.agt)}`};
     let sub;
     if(mode==='ga')sub=m.gt>0?`目標 ${man(m.gt)} ・ ${pc(m.ga/m.gt)}`:'目標なし';
@@ -313,10 +317,10 @@ function gross(){
     return {rank:m.rank,name:m.name,team:m.team,bar:m.v,main:yen(m.v),sub};
   });
   return `<div class="panel"><h2>${title}</h2>
-    <div class="controls">${seg('g',[['ga','一般'],['aga','AA'],['ar','AA 達成率'],['tot','一般+AA']])}</div>
+    <div class="controls">${seg('g',[['ga','一般'],['gr','一般 達成率'],['aga','AA'],['ar','AA 達成率'],['tot','一般+AA']])}</div>
     <div class="controls" style="margin:10px 0 4px">${chips()}</div>
     <p class="muted" style="margin:8px 0 4px">${note} 順位は全体での順位です。</p>
-    ${mode==='ar'?`<div class="legend"><span><span class="k"></span>100%(目標)</span><span>200%を超える場合は ▸</span></div>`:''}
+    ${mode==='ar'||mode==='gr'?`<div class="legend"><span><span class="k"></span>100%(目標)</span><span>200%を超える場合は ▸</span></div>`:''}
     <div>${rankRows(rows,maxv)||'<p class="muted">該当者なし</p>'}</div>
     ${mode==='aga'?'<p class="muted">長谷川の粗利がマイナスなのは元データのとおりです(目標なし)。</p>':''}
     ${mode==='ar'?'<p class="muted">AAの粗利目標がない方は対象外です。</p>':''}</div>`;
