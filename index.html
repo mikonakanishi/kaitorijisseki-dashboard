@@ -163,6 +163,13 @@ td:first-child{background:var(--card)}
 .top.cat-g .tag{background:#1f6fe0}.top.cat-a .tag{background:#0a8a6e}.top.cat-c .tag{background:#9a7400}
 .top .k{font-size:13px;color:var(--ink);align-items:center}
 .top ol{border-top-color:rgba(28,42,39,.15)}
+
+.sumbar{margin-top:12px;padding:14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);border-top:4px solid var(--lime);display:flex;flex-direction:column;gap:6px}
+.sumbar .sl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.sumbar .st{background:var(--teal-d);color:#fff;border-radius:6px;padding:2px 10px;font-weight:900}
+.sumbar .sm{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.sumbar .sm b{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.sumbar .sm b .muted{font-weight:500}
 </style>
 </head>
 <body>
@@ -289,6 +296,12 @@ function seg(group,opts){
   return `<div class="seg" role="group">${opts.map(([k,l])=>`<button data-seg="${group}" data-v="${k}" aria-pressed="${rkMode[group]===k}">${l}</button>`).join('')}</div>`;
 }
 const vis=m=>rkTeam==='all'||m.team===rkTeam;
+const scopeName=()=>rkTeam==='all'?'全体':TEAMS[rkTeam].s;
+function totalBlock(title,main,sub,r){
+  return `<div class="sumbar"><div class="sl"><span class="st">合計</span><span>${scopeName()} ・ ${title}</span></div>
+    <div class="sm"><b>${main}</b>${r!=null?`<span class="pct ${cls(r)}">達成率 ${pc(r)}</span>`:''}</div>
+    ${sub?`<div class="muted">${sub}</div>`:''}${r!=null?rate(r):''}</div>`;
+}
 function units(){
   const mode=rkMode.u; let list,title,note='';
   if(mode==='rate'){list=M.filter(m=>m.ut>0).map(m=>({...m,v:m.ua/m.ut}));title='一般 買取台数 達成率ランキング';note='目標台数に対する達成率の順です。';}
@@ -302,12 +315,16 @@ function units(){
     return {rank:m.rank,name:m.name,team:m.team,bar:m.v,main:num(m.au)+'台',sub:'AA落札'};
   });
   const excl=mode==='rate'?M.filter(m=>m.ut===0&&vis(m)).map(m=>m.name):[];
+  const V=M.filter(vis); const sU=sum(V,m=>m.ua), sT=sum(V,m=>m.ut), sA=sum(V,m=>m.au);
+  const totU=mode==='aa'?totalBlock('AA 落札台数',num(sA)+'台','',null)
+    :totalBlock('一般 買取台数',num(sU)+'台 <span class="muted">/ 目標 '+sT+'台</span>','',rt(sU,sT));
   return `<div class="panel"><h2>${title}</h2>
     <div class="controls">${seg('u',[['rate','一般 達成率順'],['units','一般 台数順'],['aa','AA 落札台数']])}</div>
     <div class="controls" style="margin:10px 0 4px">${chips()}</div>
     <p class="muted" style="margin:8px 0 4px">${note} 順位は全体での順位です。</p>
     ${mode==='rate'?`<div class="legend"><span><span class="k"></span>100%(目標)</span></div>`:''}
     <div>${rankRows(rows,maxv)||'<p class="muted">該当者なし</p>'}</div>
+    ${totU}
     ${excl.length?`<p class="muted">順位対象外(一般の台数目標なし): ${excl.join('、')}</p>`:''}</div>`;
 }
 function gross(){
@@ -319,6 +336,10 @@ function gross(){
   else{list=M.filter(m=>m.ga+m.aga!==0).map(m=>({...m,v:m.ga+m.aga}));title='一般+AA 実粗利ランキング';}
   list.sort((a,b)=>b.v-a.v); list.forEach((m,i)=>m.rank=i+1);
   const maxv=Math.max(...list.map(m=>m.v));
+  const V=M.filter(vis); const sG=sum(V,m=>m.ga), sGT=sum(V,m=>m.gt), sA=sum(V,m=>m.aga), sAT=sum(V,m=>m.agt);
+  const totG=(mode==='ga'||mode==='gr')?totalBlock('一般 実粗利',yen(sG)+' <span class="muted">/ 目標 '+yen(sGT)+'</span>','',rt(sG,sGT))
+    :(mode==='aga'||mode==='ar')?totalBlock('AA 実粗利',yen(sA)+' <span class="muted">/ 目標 '+yen(sAT)+'</span>','',rt(sA,sAT))
+    :totalBlock('一般+AA 実粗利',yen(sG+sA)+' <span class="muted">/ 目標 '+yen(sGT+sAT)+'</span>','一般 '+yen(sG)+' ＋ AA '+yen(sA),rt(sG+sA,sGT+sAT));
   const rows=list.filter(vis).map(m=>{
     if(mode==='gr')return {rank:m.rank,name:m.name,team:m.team,rate:m.v,main:man(m.ga),sub:`目標 ${man(m.gt)}`};
     if(mode==='ar')return {rank:m.rank,name:m.name,team:m.team,rate:m.v,main:man(m.aga),sub:`目標 ${man(m.agt)}`};
@@ -334,6 +355,7 @@ function gross(){
     <p class="muted" style="margin:8px 0 4px">${note} 順位は全体での順位です。</p>
     ${mode==='ar'||mode==='gr'?`<div class="legend"><span><span class="k"></span>100%(目標)</span><span>200%を超える場合は ▸</span></div>`:''}
     <div>${rankRows(rows,maxv)||'<p class="muted">該当者なし</p>'}</div>
+    ${totG}
     ${mode==='aga'?'<p class="muted">長谷川の粗利がマイナスなのは元データのとおりです(目標なし)。</p>':''}
     ${mode==='ar'?'<p class="muted">AAの粗利目標がない方は対象外です。</p>':''}</div>`;
 }
