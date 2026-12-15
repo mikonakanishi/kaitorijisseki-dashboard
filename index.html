@@ -170,6 +170,23 @@ td:first-child{background:var(--card)}
 .sumbar .sm{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .sumbar .sm b{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
 .sumbar .sm b .muted{font-weight:500}
+
+.month select{font:inherit;font-weight:700;color:#3a2c00;background:transparent;border:0;padding:0 2px;cursor:pointer;max-width:70vw}
+.month{padding:3px 10px}
+.pk{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.pick{display:flex;flex-direction:column;gap:4px;flex:1 1 240px}
+.pick label{font-size:12px;color:var(--ink2);font-weight:700}
+.pick select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+.tagline{font-weight:700}
+.rks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.rk{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.rk .l{font-size:12px;color:var(--ink2)}
+.rk .v{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--teal-d);line-height:1.3}
+.rk .v small{font-size:12px;font-weight:500;color:var(--ink2);margin-left:2px}
+.charts{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.charts{grid-template-columns:1fr 1fr}}
+.chart-wrap svg{display:block}
+.pill{display:inline-block}
 </style>
 </head>
 <body>
@@ -178,7 +195,7 @@ td:first-child{background:var(--card)}
 <div class="wrap">
 <header>
   <h1>買取営業<span>実績</span>ダッシュボード</h1>
-  <span class="month">2026年11月度</span>
+  <span class="month"><select id="scope" aria-label="表示する月"></select></span>
   <div class="sub" style="flex-basis:100%">一般買取(実売ベース)+オークション(AA)仕入れ</div>
 </header>
 <nav role="tablist" id="tabs"></nav>
@@ -186,9 +203,10 @@ td:first-child{background:var(--card)}
 </div>
 
 <script>
-const DATA={"members": [{"name": "横山 正一", "team": "east", "gt": 7000000, "ga": 2554816, "ut": 10, "ua": 18.25, "agt": 0, "aga": 0, "au": 0}, {"name": "近藤 湧介", "team": "east", "gt": 2000000, "ga": 1453537, "ut": 10, "ua": 14, "agt": 1400000, "aga": 1812125, "au": 12}, {"name": "髙橋 杏斗", "team": "west", "gt": 4500000, "ga": 2307510, "ut": 10, "ua": 13, "agt": 5000000, "aga": 1032401, "au": 9}, {"name": "吉田 典弘", "team": "east", "gt": 5500000, "ga": 9792474, "ut": 12, "ua": 15.25, "agt": 800000, "aga": 309102, "au": 9}, {"name": "越川 剛", "team": "east", "gt": 7000000, "ga": 2860736, "ut": 22, "ua": 26.25, "agt": 2000000, "aga": 13048853, "au": 13}, {"name": "加藤 圭", "team": "east", "gt": 8000000, "ga": 11565667, "ut": 18, "ua": 15, "agt": 0, "aga": 0, "au": 0}, {"name": "橋爪 裕俊", "team": "west", "gt": 4500000, "ga": 3070810, "ut": 10, "ua": 8, "agt": 6000000, "aga": 8457235, "au": 16}, {"name": "池田 照重", "team": "east", "gt": 7000000, "ga": 4625542, "ut": 20, "ua": 15, "agt": 1500000, "aga": 1376532, "au": 2}, {"name": "長谷川 直樹", "team": "west", "gt": 6500000, "ga": 1878049, "ut": 16, "ua": 11, "agt": 0, "aga": -450254, "au": 0}, {"name": "草場 恵太", "team": "north", "gt": 1100000, "ga": 1437175, "ut": 4, "ua": 2, "agt": 0, "aga": 0, "au": 0}, {"name": "平井 芳武", "team": "north", "gt": 2200000, "ga": 192682, "ut": 6, "ua": 2, "agt": 0, "aga": 0, "au": 0}, {"name": "平賀 省彦", "team": "north", "gt": 2200000, "ga": 866055, "ut": 6, "ua": 1, "agt": 0, "aga": 0, "au": 0}, {"name": "佐々木 一貴", "team": "auction", "gt": 0, "ga": 0, "ut": 0, "ua": 0, "agt": 20000000, "aga": 31146224, "au": 59.25, "also": ["east"]}, {"name": "今野 拓也", "team": "auction", "gt": 0, "ga": 0, "ut": 0, "ua": 0, "agt": 15000000, "aga": 19638881, "au": 40.75, "also": ["east"]}], "car": [{"name": "山内 佑介", "t": 170, "a": 202}, {"name": "千葉 由貴弥", "t": 220, "a": 257}, {"name": "大越 秀紀", "t": 200, "a": 213}, {"name": "高橋 祐輔", "t": 240, "a": 241}, {"name": "山本 幸夫", "t": 170, "a": 137}]};
+const DATA={"months": [{"id": "2026-11", "label": "2026年11月度", "members": [{"name": "横山 正一", "team": "east", "gt": 7000000, "ga": 2554816, "ut": 10, "ua": 18.25, "agt": 0, "aga": 0, "au": 0}, {"name": "近藤 湧介", "team": "east", "gt": 2000000, "ga": 1453537, "ut": 10, "ua": 14, "agt": 1400000, "aga": 1812125, "au": 12}, {"name": "髙橋 杏斗", "team": "west", "gt": 4500000, "ga": 2307510, "ut": 10, "ua": 13, "agt": 5000000, "aga": 1032401, "au": 9}, {"name": "吉田 典弘", "team": "east", "gt": 5500000, "ga": 9792474, "ut": 12, "ua": 15.25, "agt": 800000, "aga": 309102, "au": 9}, {"name": "越川 剛", "team": "east", "gt": 7000000, "ga": 2860736, "ut": 22, "ua": 26.25, "agt": 2000000, "aga": 13048853, "au": 13}, {"name": "加藤 圭", "team": "east", "gt": 8000000, "ga": 11565667, "ut": 18, "ua": 15, "agt": 0, "aga": 0, "au": 0}, {"name": "橋爪 裕俊", "team": "west", "gt": 4500000, "ga": 3070810, "ut": 10, "ua": 8, "agt": 6000000, "aga": 8457235, "au": 16}, {"name": "池田 照重", "team": "east", "gt": 7000000, "ga": 4625542, "ut": 20, "ua": 15, "agt": 1500000, "aga": 1376532, "au": 2}, {"name": "長谷川 直樹", "team": "west", "gt": 6500000, "ga": 1878049, "ut": 16, "ua": 11, "agt": 0, "aga": -450254, "au": 0}, {"name": "草場 恵太", "team": "north", "gt": 1100000, "ga": 1437175, "ut": 4, "ua": 2, "agt": 0, "aga": 0, "au": 0}, {"name": "平井 芳武", "team": "north", "gt": 2200000, "ga": 192682, "ut": 6, "ua": 2, "agt": 0, "aga": 0, "au": 0}, {"name": "平賀 省彦", "team": "north", "gt": 2200000, "ga": 866055, "ut": 6, "ua": 1, "agt": 0, "aga": 0, "au": 0}, {"name": "佐々木 一貴", "team": "auction", "gt": 0, "ga": 0, "ut": 0, "ua": 0, "agt": 20000000, "aga": 31146224, "au": 59.25, "also": ["east"]}, {"name": "今野 拓也", "team": "auction", "gt": 0, "ga": 0, "ut": 0, "ua": 0, "agt": 15000000, "aga": 19638881, "au": 40.75, "also": ["east"]}], "car": [{"name": "山内 佑介", "t": 170, "a": 202}, {"name": "千葉 由貴弥", "t": 220, "a": 257}, {"name": "大越 秀紀", "t": 200, "a": 213}, {"name": "高橋 祐輔", "t": 240, "a": 241}, {"name": "山本 幸夫", "t": 170, "a": 137}]}]};
 const TEAMS={car:{n:'クルマ買取販売部(乗用車)',s:'乗用車'},east:{n:'東日本チーム',s:'東日本'},west:{n:'西日本チーム',s:'西日本'},north:{n:'北海道チーム',s:'北海道'},auction:{n:'オークションチーム',s:'オークション'},none:{n:'チーム未設定',s:'チーム未設定'},buyer:{n:'バイヤー型全体',s:'バイヤー型'}};
-const M=DATA.members;
+const MONTHS=DATA.months.slice().sort((a,b)=>a.id<b.id?-1:1);
+let M,CARL,TA,ALL,CAR,NONE,MS;
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const yen=v=>(v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString()+'円';
 const man=v=>(v<0?'−':'')+Math.round(Math.abs(v)/10000).toLocaleString()+'万円';
@@ -202,15 +220,46 @@ const rate=(r,max=2)=>{
   const w=Math.max(0,Math.min(r,max))/max*100;
   return `<div class="rate"><div class="track"><i class="${r>=1?'ok':''}" style="width:${w}%"></i><b></b>${r>max?'<u>▸</u>':''}</div><span class="n ${cls(r)}">${pc(r)}</span></div>`};
 
-function teamAgg(k){
-  const ms=k==='buyer'?M.filter(m=>m.team!=='north'):M.filter(m=>m.team===k||(m.also||[]).includes(k));
+function teamAgg(k,mem){
+  const ms=k==='buyer'?mem.filter(m=>m.team!=='north'):mem.filter(m=>m.team===k||(m.also||[]).includes(k));
   return {k,ms,g:{gt:sum(ms,m=>m.gt),ga:sum(ms,m=>m.ga),ut:sum(ms,m=>m.ut),ua:sum(ms,m=>m.ua)},
     a:{gt:sum(ms,m=>m.agt),ga:sum(ms,m=>m.aga),u:sum(ms,m=>m.au)}};
 }
-const TA=['east','west','north','auction','buyer'].map(k=>{const t=teamAgg(k);t.tt=t.g.gt+t.a.gt;t.ta=t.g.ga+t.a.ga;return t});
-const ALL={g:{gt:sum(M,m=>m.gt),ga:sum(M,m=>m.ga),ut:sum(M,m=>m.ut),ua:sum(M,m=>m.ua)},a:{gt:sum(M,m=>m.agt),ga:sum(M,m=>m.aga),u:sum(M,m=>m.au)}};
-const CAR={t:sum(DATA.car,c=>c.t),a:sum(DATA.car,c=>c.a)};
-const NONE=M.filter(m=>m.team==='none');
+function stats(mem,car){
+  const TA=['east','west','north','auction','buyer'].map(k=>{const t=teamAgg(k,mem);t.tt=t.g.gt+t.a.gt;t.ta=t.g.ga+t.a.ga;return t});
+  const ALL={g:{gt:sum(mem,m=>m.gt),ga:sum(mem,m=>m.ga),ut:sum(mem,m=>m.ut),ua:sum(mem,m=>m.ua)},a:{gt:sum(mem,m=>m.agt),ga:sum(mem,m=>m.aga),u:sum(mem,m=>m.au)}};
+  const CAR={t:sum(car,c=>c.t),a:sum(car,c=>c.a)};
+  return {mem,car,TA,ALL,CAR};
+}
+/* ---------- period scope: 単月 / 年間累計 ---------- */
+const KEYS=['gt','ga','ut','ua','agt','aga','au'];
+let scope=MONTHS[MONTHS.length-1].id;
+/* 期: 47期=2026年11月〜2027年10月(期の開始月はFY_START) */
+const FY_START=11;
+const fyOf=id=>{const y=+id.slice(0,4),m=+id.slice(5);return String(m>=FY_START?y-1979:y-1980)};
+MONTHS.forEach(mo=>{mo.fy=fyOf(mo.id);mo.label=`${mo.fy}期${+mo.id.slice(5)}月`});
+const YEARS=[...new Set(MONTHS.map(m=>m.fy))];
+const isYtd=()=>scope.startsWith('ytd:');
+const scopeMonths=()=>isYtd()?MONTHS.filter(m=>m.fy===scope.slice(4)):MONTHS.filter(m=>m.id===scope);
+function aggregate(ms){
+  const mem=new Map(),car=new Map();
+  ms.forEach(mo=>{
+    mo.members.forEach(x=>{const a=mem.get(x.name)||Object.fromEntries([['name',x.name],...KEYS.map(k=>[k,0])]);KEYS.forEach(k=>a[k]+=x[k]||0);a.team=x.team;a.also=x.also;mem.set(x.name,a)});
+    mo.car.forEach(x=>{const a=car.get(x.name)||{name:x.name,t:0,a:0};a.t+=x.t;a.a+=x.a;car.set(x.name,a)});
+  });
+  return {mem:[...mem.values()],car:[...car.values()]};
+}
+function recompute(){
+  const a=aggregate(scopeMonths());
+  const s=stats(a.mem,a.car);
+  M=s.mem;CARL=s.car;TA=s.TA;ALL=s.ALL;CAR=s.CAR;NONE=M.filter(m=>m.team==='none');
+}
+MS=MONTHS.map(mo=>({mo,...stats(mo.members,mo.car)}));
+function scopeLabel(){
+  if(isYtd()){const ms=scopeMonths();return `${scope.slice(4)}期 累計(${ms.length>1?(+ms[0].id.slice(5))+'〜'+(+ms[ms.length-1].id.slice(5))+'月':(+ms[0].id.slice(5))+'月'})`}
+  return scopeMonths()[0].label;
+}
+const mnum=mo=>(+mo.id.slice(5))+'月';
 
 /* ---------- top cards ---------- */
 function topCard(label,color,items,bigFn,subFn,sideFn){
@@ -229,7 +278,7 @@ function tops(){
   const gr=byDesc(M.filter(m=>m.gt>0),m=>m.ga/m.gt);
   const a=byDesc(M.filter(m=>m.aga>0),m=>m.aga);
   const ar=byDesc(M.filter(m=>m.agt>0),m=>m.aga/m.agt);
-  const c=byDesc(DATA.car.map(x=>({...x,team:'car'})),x=>x.a/x.t);
+  const c=byDesc(CARL.map(x=>({...x,team:'car'})),x=>x.a/x.t);
   const bigPct=r=>`${(r*100).toFixed(1)}<small>%</small>`;
   const bigMan=v=>`${Math.round(v/10000).toLocaleString()}<small>万円</small>`;
   return `<div class="tops">
@@ -253,7 +302,7 @@ function overview(){
     <div class="tile"><div class="l">AA 実粗利</div><div class="v">${man(ALL.a.ga)}</div><div class="s">目標 ${man(ALL.a.gt)} ／ <span class="pct ${cls(ALL.a.ga/ALL.a.gt)}">${pc(ALL.a.ga/ALL.a.gt)}</span> ／ ${num(ALL.a.u)}台</div></div>
     <div class="tile"><div class="l">乗用車 買取台数(一般+AA)</div><div class="v">${CAR.a.toLocaleString()}<small> / ${CAR.t.toLocaleString()}台</small></div><div class="s">達成率 <span class="pct ${cls(CAR.a/CAR.t)}">${pc(CAR.a/CAR.t)}</span></div></div>
   </div>
-  <div class="sec">今月のトップ</div>
+  <div class="sec">${isYtd()?'累計':'今月'}のトップ</div>
   ${tops()}
   <div class="panel"><h2>チーム別 達成率</h2>
     <div class="legend" style="margin-bottom:12px"><span><span class="k"></span>100%(目標)</span><span>バー上限は200%、超える場合は ▸</span></div>
@@ -263,7 +312,7 @@ function overview(){
   ${NONE.length?`<div class="note"><b>確認事項</b><ul><li>${NONE.map(m=>m.name).join('、')}さんは、更新後のチーム別ブロックに入っていないため「チーム未設定」です。個人ランキングと全体の数値には含まれていますが、チームの合計には入っていません。所属チームを教えていただければ反映します。</li></ul></div>`:''}`;
 }
 function teamCard(k){
-  if(k==='car'){return `<div class="tc"><div class="hd"><b>${dot('car')}クルマ買取販売部</b><small>乗用車 ${DATA.car.length}名</small></div>
+  if(k==='car'){return `<div class="tc"><div class="hd"><b>${dot('car')}クルマ買取販売部</b><small>乗用車 ${CARL.length}名</small></div>
     <div class="tot">${CAR.a.toLocaleString()}<small class="muted"> / ${CAR.t.toLocaleString()}台</small></div>
     <div class="row"><div class="lb"><span>買取台数達成率(一般+AA)</span></div>${rate(CAR.a/CAR.t)}</div>
     <p class="muted" style="margin:10px 0 0">粗利データはありません</p></div>`}
@@ -388,7 +437,7 @@ function teams(){
 
 /* ---------- car tab ---------- */
 function car(){
-  const list=DATA.car.map(c=>({...c,r:c.a/c.t})).sort((a,b)=>b.r-a.r);
+  const list=CARL.map(c=>({...c,r:c.a/c.t})).sort((a,b)=>b.r-a.r);
   const rows=list.map((c,i)=>`<div class="rank"><div class="no ${i<3?'top3':''}">${i+1}</div><div class="nm">${dot('car')}${c.name}<small>乗用車</small></div><div class="barcell">${rate(c.r)}</div><div class="val"><b>${c.a}台</b><small>目標 ${c.t}台${c.r>=1?'<span class="pill">✓ 達成</span>':''}</small></div></div>`).join('');
   return `<div class="tiles"><div class="tile main"><div class="l">クルマ買取販売部 買取台数(一般+AA)</div><div class="v c-em">${CAR.a.toLocaleString()}<small> / ${CAR.t.toLocaleString()}台</small></div><div class="s" style="color:#e6f6f0">達成率 <span class="pct" style="color:var(--yel)">${pc(CAR.a/CAR.t)}</span></div></div></div>
   <div class="panel"><h2>乗用車 買取台数 達成率ランキング</h2>
@@ -396,24 +445,156 @@ function car(){
   <p class="muted">一般とAAを合算した台数です。粗利データは元のファイルにありません。</p></div>`;
 }
 
-/* ---------- shell ---------- */
-const TABS=[['ov','全体',overview],['un','台数ランキング',units],['gr','実粗利ランキング',gross],['tm','チーム別',teams],['car','乗用車',car]];
-let cur=(()=>{try{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'ov'}catch(e){return 'ov'}})();
-function paint(){
-  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur===k}">${l}</button>`).join('');
-  document.getElementById('view').innerHTML=TABS.find(t=>t[0]===cur)[2]();
+
+/* ---------- charts (inline SVG) ---------- */
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));const f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+const CW=400,CH=230,CT=14,CB=30,CR=12;
+function frame(labels,mx,fmtTick,L,ref,band,step){
+  const iw=CW-L-CR,ih=CH-CT-CB,n=labels.length;
+  const X=band?(i=>L+(i+.5)*iw/n):(i=>L+(n===1?iw/2:i*iw/(n-1))),Y=v=>CT+ih-(v/mx)*ih;
+  let g='';
+  const tk=[];if(step){for(let v=0;v<=mx+1e-9;v+=step)tk.push(v)}else{for(let i=0;i<=4;i++)tk.push(mx*i/4)}
+  for(const v of tk){const y=Y(v);g+=`<line x1="${L}" x2="${CW-CR}" y1="${y}" y2="${y}" style="stroke:var(--line)" stroke-width="1"/><text x="${L-6}" y="${y+4}" text-anchor="end" style="fill:var(--ink2)" font-size="11">${fmtTick(v)}</text>`}
+  labels.forEach((l,i)=>{g+=`<text x="${X(i)}" y="${CH-9}" text-anchor="middle" style="fill:var(--ink2)" font-size="11">${l}</text>`});
+  if(ref!=null&&ref<=mx)g+=`<line x1="${L}" x2="${CW-CR}" y1="${Y(ref)}" y2="${Y(ref)}" style="stroke:var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".6"/>`;
+  return {g,X,Y,iw,ih};
 }
+function lineChart(labels,series,o={}){
+  const vals=series.flatMap(s=>s.vals).filter(v=>v!=null);
+  let mx=Math.max(...vals,o.ref||0,o.min||0)*1.05;if(!isFinite(mx)||mx<=0)mx=1;const st=mx>3?1:.5;mx=Math.ceil(mx/st)*st;
+  const f=frame(labels,mx,o.tick||(v=>Math.round(v*100)+'%'),o.L||44,o.ref,false,st);
+  let s=f.g;
+  series.forEach(se=>{
+    let seg=[];const flush=()=>{if(seg.length>1)s+=`<polyline points="${seg.join(' ')}" fill="none" style="stroke:${se.color}" stroke-width="2.5" stroke-linejoin="round"/>`;seg=[]};
+    se.vals.forEach((v,i)=>{if(v==null){flush();return}seg.push(`${f.X(i)},${f.Y(v)}`)});flush();
+    se.vals.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${f.X(i)}" cy="${f.Y(v)}" r="4.5" style="fill:${se.color};stroke:var(--card)" stroke-width="2"><title>${labels[i]} ${se.name}: ${(o.fmt||pc)(v)}</title></circle>`});
+  });
+  return `<svg viewBox="0 0 ${CW} ${CH}" width="100%" role="img" aria-label="${o.label||'推移グラフ'}">${s}</svg>`;
+}
+function barChart(labels,parts,targets,o={}){
+  const totals=labels.map((_,i)=>sum(parts,p=>Math.max(0,p.vals[i]||0)));
+  let mx=Math.max(...totals,...targets.filter(v=>v!=null))*1.15;if(!isFinite(mx)||mx<=0)mx=1;mx=niceMax(mx);
+  const L=54,f=frame(labels,mx,v=>Math.round(v/10000).toLocaleString()+'万',L,null,true);
+  const n=labels.length,bw=Math.min(38,f.iw/n*0.55);
+  let s=f.g;
+  labels.forEach((l,i)=>{
+    let acc=0;const cx=f.X(i);
+    parts.forEach(p=>{const v=p.vals[i]||0;if(v<=0)return;const y1=f.Y(acc+v),y0=f.Y(acc);
+      s+=`<rect x="${cx-bw/2}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1-(acc>0?1.5:0))}" rx="3" style="fill:${p.color}"><title>${l} ${p.name}: ${man(v)}</title></rect>`;acc+=v});
+    const tg=targets[i];
+    if(tg!=null&&tg>0)s+=`<line x1="${cx-bw/2-6}" x2="${cx+bw/2+6}" y1="${f.Y(tg)}" y2="${f.Y(tg)}" style="stroke:var(--ink)" stroke-width="3"><title>${l} 目標: ${man(tg)}</title></line>`;
+    s+=`<text x="${cx}" y="${f.Y(acc)-5}" text-anchor="middle" style="fill:var(--ink)" font-size="11" font-weight="700">${Math.round(acc/10000).toLocaleString()}</text>`;
+  });
+  return `<svg viewBox="0 0 ${CW} ${CH}" width="100%" role="img" aria-label="${o.label||'実粗利の推移'}">${s}</svg>`;
+}
+const lg=(items)=>`<div class="legend" style="margin:6px 0 8px">${items.map(i=>i.tick?`<span><span class="k" style="width:14px;height:3px;opacity:1"></span>${i.name}</span>`:`<span><span class="dot" style="background:${i.color}"></span>${i.name}</span>`).join('')}</div>`;
+const nodata=n=>n<2?'<p class="muted" style="margin:6px 0 0">月の実績が蓄積されると、ここに推移の線が表示されます。</p>':'';
+
+/* ---------- trend tab ---------- */
+let trMetric='tot',trYear=YEARS[YEARS.length-1];
+function trend(){
+  const ms=MS.filter(x=>x.mo.fy===trYear),labels=ms.map(x=>mnum(x.mo));
+  const yc=YEARS.length>1?`<div class="chips">${YEARS.map(y=>`<button class="chip" data-yr="${y}" aria-pressed="${trYear===y}">${y}期</button>`).join('')}</div>`:'';
+  const C={blue:'var(--blue)',em:'var(--em)',lime:'var(--lime)',warn:'var(--warn)'};
+  const bar=barChart(labels,[{name:'一般 実粗利',color:C.blue,vals:ms.map(x=>x.ALL.g.ga)},{name:'AA 実粗利',color:C.em,vals:ms.map(x=>x.ALL.a.ga)}],ms.map(x=>x.ALL.g.gt+x.ALL.a.gt));
+  const rates=lineChart(labels,[
+    {name:'一般 台数達成率',color:C.blue,vals:ms.map(x=>rt(x.ALL.g.ua,x.ALL.g.ut))},
+    {name:'一般 粗利達成率',color:C.warn,vals:ms.map(x=>rt(x.ALL.g.ga,x.ALL.g.gt))},
+    {name:'AA 粗利達成率',color:C.em,vals:ms.map(x=>rt(x.ALL.a.ga,x.ALL.a.gt))},
+    {name:'乗用車 台数達成率',color:C.lime,vals:ms.map(x=>rt(x.CAR.a,x.CAR.t))}],{ref:1,min:1.2,label:'達成率の推移'});
+  const metrics={tot:['一般+AA 粗利達成率',x=>rt(x.ta,x.tt)],units:['一般 台数達成率',x=>rt(x.g.ua,x.g.ut)],gg:['一般 粗利達成率',x=>rt(x.g.ga,x.g.gt)],aa:['AA 粗利達成率',x=>rt(x.a.ga,x.a.gt)]};
+  const tk=['east','west','north','auction'];
+  const tl=lineChart(labels,tk.map(k=>({name:TEAMS[k].s,color:`var(--t-${k})`,vals:ms.map(x=>metrics[trMetric][1](x.TA.find(t=>t.k===k)))})),{ref:1,min:1.2,label:'チーム別達成率の推移'});
+  const tbl=`<div class="tbl"><table><thead><tr><th>月</th><th>実粗利(一般+AA)</th><th>目標</th><th>達成率</th><th>一般 台数達成率</th><th>一般 粗利達成率</th><th>AA 粗利達成率</th><th>乗用車 台数達成率</th></tr></thead><tbody>${ms.map(x=>{const t=x.ALL.g.ga+x.ALL.a.ga,tg=x.ALL.g.gt+x.ALL.a.gt;return `<tr><td>${mnum(x.mo)}</td><td>${yen(t)}</td><td>${yen(tg)}</td><td class="${cls(rt(t,tg))}">${pc(rt(t,tg))}</td><td>${pc(rt(x.ALL.g.ua,x.ALL.g.ut))}</td><td>${pc(rt(x.ALL.g.ga,x.ALL.g.gt))}</td><td>${pc(rt(x.ALL.a.ga,x.ALL.a.gt))}</td><td>${pc(rt(x.CAR.a,x.CAR.t))}</td></tr>`}).join('')}</tbody></table></div>`;
+  return `${yc}
+  <div class="charts">
+    <div class="panel"><h2>実粗利の推移(一般+AA)</h2>${lg([{name:'一般',color:C.blue},{name:'AA',color:C.em},{name:'目標',tick:1}])}${bar}<p class="muted" style="margin:4px 0 0">棒の上の数字は合計(万円)。黒い横線が目標です。</p></div>
+    <div class="panel"><h2>達成率の推移(全体)</h2>${lg([{name:'一般 台数',color:C.blue},{name:'一般 粗利',color:C.warn},{name:'AA 粗利',color:C.em},{name:'乗用車 台数',color:C.lime}])}${rates}<p class="muted" style="margin:4px 0 0">点線が100%(目標)です。</p></div>
+  </div>
+  <div class="panel"><div class="controls"><h2 style="margin:0">チーム別 達成率の推移</h2></div>
+    <div class="seg" style="margin:10px 0 6px">${Object.entries(metrics).map(([k,[l]])=>`<button data-tr="${k}" aria-pressed="${trMetric===k}">${l}</button>`).join('')}</div>
+    ${lg(tk.map(k=>({name:TEAMS[k].s,color:`var(--t-${k})`})))}${tl}${nodata(labels.length)}
+    <p class="muted" style="margin:4px 0 0">オークションと東日本の兼務分は、各月のチーム別と同じ扱いです。</p></div>
+  <div class="panel"><h2>月別の数字(全体)</h2>${tbl}</div>`;
+}
+
+/* ---------- person tab ---------- */
+let peSel=null;
+function rankOf(name,list,f){const l=list.slice().sort((a,b)=>f(b)-f(a));const i=l.findIndex(x=>x.name===name);return i<0?null:{r:i+1,n:l.length}}
+function person(){
+  const names=[...M.map(m=>m.name),...CARL.map(c=>c.name)];
+  if(!names.includes(peSel))peSel=names[0];
+  const groups=[['east','東日本'],['west','西日本'],['north','北海道'],['auction','オークション'],['none','チーム未設定']].map(([k,l])=>{const ms=M.filter(m=>m.team===k);return ms.length?`<optgroup label="${l}">${ms.map(m=>`<option value="${m.name}" ${m.name===peSel?'selected':''}>${m.name}</option>`).join('')}</optgroup>`:''}).join('')
+    +`<optgroup label="クルマ買取販売部(乗用車)">${CARL.map(c=>`<option value="${c.name}" ${c.name===peSel?'selected':''}>${c.name}</option>`).join('')}</optgroup>`;
+  const sel=`<div class="pick"><label for="pick">営業を選ぶ</label><select id="pick">${groups}</select></div>`;
+  const m=M.find(x=>x.name===peSel),c=CARL.find(x=>x.name===peSel);
+  const labels=MS.map(x=>mnum(x.mo)).map((l,i)=>MS.length>12?l:l);
+  const yrMS=MS.filter(x=>x.mo.fy===(isYtd()?scope.slice(4):scopeMonths()[0].fy));
+  const yl=yrMS.map(x=>mnum(x.mo));
+  let body='';
+  if(c){
+    const r=rankOf(c.name,CARL,x=>x.a/x.t);
+    const ser=yrMS.map(x=>x.car.find(y=>y.name===c.name));
+    body=`<div class="tiles"><div class="tile main"><div class="l">${scopeLabel()} 買取台数(一般+AA)</div><div class="v c-em">${c.a}<small> / ${c.t}台</small></div><div class="s">達成率 <span class="pct">${pc(c.a/c.t)}</span></div></div>
+      <div class="tile"><div class="l">乗用車内 順位</div><div class="v">${r.r}位<small> / ${r.n}名</small></div><div class="s">台数達成率順</div></div></div>
+      <div class="panel"><h2>台数達成率の推移</h2>${lineChart(yl,[{name:'台数達成率',color:'var(--lime)',vals:ser.map(y=>y?rt(y.a,y.t):null)}],{ref:1,min:1.2})}${nodata(yl.length)}</div>
+      <div class="panel"><h2>月別の数字</h2><div class="tbl"><table><thead><tr><th>月</th><th>買取台数</th><th>目標</th><th>達成率</th></tr></thead><tbody>${yrMS.map((x,i)=>{const y=ser[i];return `<tr><td>${yl[i]}</td><td>${y?y.a:'—'}</td><td>${y?y.t:'—'}</td><td class="${y?cls(y.a/y.t):''}">${y?pc(y.a/y.t):'—'}</td></tr>`}).join('')}</tbody></table></div></div>`;
+  }else{
+    const tot=m.ga+m.aga,tt=m.gt+m.agt;
+    const rk=(l,list,f)=>{const r=rankOf(m.name,list,f);return `<div class="rk"><div class="l">${l}</div>${r?`<div class="v">${r.r}<small>位 / ${r.n}名</small></div>`:'<div class="v muted">—</div>'}</div>`};
+    const ser=yrMS.map(x=>x.mem.find(y=>y.name===m.name)||null);
+    const bar=barChart(yl,[{name:'一般 実粗利',color:'var(--blue)',vals:ser.map(y=>y?y.ga:0)},{name:'AA 実粗利',color:'var(--em)',vals:ser.map(y=>y?y.aga:0)}],ser.map(y=>y?y.gt+y.agt:null));
+    const lines=lineChart(yl,[{name:'一般 台数達成率',color:'var(--blue)',vals:ser.map(y=>y?rt(y.ua,y.ut):null)},{name:'一般 粗利達成率',color:'var(--warn)',vals:ser.map(y=>y?rt(y.ga,y.gt):null)},{name:'AA 粗利達成率',color:'var(--em)',vals:ser.map(y=>y?rt(y.aga,y.agt):null)}],{ref:1,min:1.2});
+    body=`<div class="tiles">
+      <div class="tile main"><div class="l">${scopeLabel()} 一般+AA 実粗利</div><div class="v c-em">${man(tot)}</div><div class="s">${tt>0?`目標 ${man(tt)} ／ 達成率 <span class="pct">${pc(tot/tt)}</span>`:'目標なし'}</div></div>
+      <div class="tile"><div class="l">一般 台数</div><div class="v">${num(m.ua)}<small>${m.ut>0?' / '+m.ut+'台':'台'}</small></div><div class="s">${m.ut>0?`達成率 <span class="pct ${cls(m.ua/m.ut)}">${pc(m.ua/m.ut)}</span>`:'目標なし'}</div></div>
+      <div class="tile"><div class="l">一般 実粗利</div><div class="v">${man(m.ga)}</div><div class="s">${m.gt>0?`目標 ${man(m.gt)} ／ <span class="pct ${cls(m.ga/m.gt)}">${pc(m.ga/m.gt)}</span>`:'目標なし'}</div></div>
+      <div class="tile"><div class="l">AA 実粗利</div><div class="v">${man(m.aga)}</div><div class="s">${m.agt>0?`目標 ${man(m.agt)} ／ <span class="pct ${cls(m.aga/m.agt)}">${pc(m.aga/m.agt)}</span>`:'目標なし'}</div></div>
+      <div class="tile"><div class="l">AA 落札台数</div><div class="v">${num(m.au)}<small>台</small></div><div class="s">&nbsp;</div></div>
+    </div>
+    <div class="panel"><h2>全体での順位(${scopeLabel()})</h2><div class="rks">
+      ${rk('一般 台数達成率',M.filter(x=>x.ut>0),x=>x.ua/x.ut)}${rk('一般 実粗利',M.filter(x=>x.ga!==0||x.gt>0),x=>x.ga)}${rk('一般 粗利達成率',M.filter(x=>x.gt>0),x=>x.ga/x.gt)}
+      ${rk('AA 実粗利',M.filter(x=>x.aga!==0||x.agt>0),x=>x.aga)}${rk('AA 粗利達成率',M.filter(x=>x.agt>0),x=>x.aga/x.agt)}${rk('AA 落札台数',M.filter(x=>x.au>0),x=>x.au)}${rk('一般+AA 実粗利',M.filter(x=>x.ga+x.aga!==0),x=>x.ga+x.aga)}
+    </div><p class="muted" style="margin:8px 0 0">目標や実績がない項目は「—」です。</p></div>
+    <div class="charts">
+      <div class="panel"><h2>実粗利の推移</h2>${lg([{name:'一般',color:'var(--blue)'},{name:'AA',color:'var(--em)'},{name:'目標',tick:1}])}${bar}</div>
+      <div class="panel"><h2>達成率の推移</h2>${lg([{name:'一般 台数',color:'var(--blue)'},{name:'一般 粗利',color:'var(--warn)'},{name:'AA 粗利',color:'var(--em)'}])}${lines}${nodata(yl.length)}</div>
+    </div>
+    <div class="panel"><h2>月別の数字</h2><div class="tbl"><table><thead><tr><th>月</th><th>一般 台数</th><th>達成率</th><th>一般 実粗利</th><th>達成率</th><th>AA 実粗利</th><th>達成率</th><th>落札台数</th><th>一般+AA</th></tr></thead><tbody>${yrMS.map((x,i)=>{const y=ser[i];if(!y)return `<tr><td>${yl[i]}</td><td colspan="8" class="muted">データなし</td></tr>`;return `<tr><td>${yl[i]}</td><td>${y.ut>0?num(y.ua)+' / '+y.ut:'—'}</td><td class="${cls(rt(y.ua,y.ut))}">${pc(rt(y.ua,y.ut))}</td><td>${yen(y.ga)}</td><td class="${cls(rt(y.ga,y.gt))}">${pc(rt(y.ga,y.gt))}</td><td>${yen(y.aga)}</td><td class="${cls(rt(y.aga,y.agt))}">${pc(rt(y.aga,y.agt))}</td><td>${y.au?num(y.au):'—'}</td><td><b>${yen(y.ga+y.aga)}</b></td></tr>`}).join('')}</tbody></table></div></div>`;
+  }
+  const tag=m?`<span class="tagline">${dot(m.team)}${TEAMS[m.team].s}${m.also?'(東日本と兼務)':''}</span>`:`<span class="tagline">${dot('car')}乗用車</span>`;
+  return `<div class="panel pk">${sel}${tag}</div>${body}`;
+}
+
+/* ---------- shell ---------- */
+const TABS=[['ov','全体',overview],['un','台数ランキング',units],['gr','実粗利ランキング',gross],['tm','チーム別',teams],['pe','個人別',person],['tr','年間推移',trend],['car','乗用車',car]];
+let cur=(()=>{try{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'ov'}catch(e){return 'ov'}})();
+function scopeSelect(){
+  const opts=MONTHS.slice().reverse().map(m=>`<option value="${m.id}">${m.label}</option>`);
+  YEARS.slice().reverse().forEach(y=>opts.push(`<option value="ytd:${y}">${y}期 累計</option>`));
+  const el=document.getElementById('scope');el.innerHTML=opts.join('');el.value=scope;
+}
+function paint(){
+  recompute();
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur===k}">${l}</button>`).join('');
+  const note=isYtd()&&['ov','un','gr','tm','pe'].includes(cur)?`<div class="muted" style="color:var(--on-bg)">${scopeLabel()}:各月の目標と実績を合計した数字です。</div>`:'';
+  document.getElementById('view').innerHTML=note+TABS.find(t=>t[0]===cur)[2]();
+}
+document.getElementById('scope').addEventListener('change',e=>{scope=e.target.value;paint()});
+document.addEventListener('change',e=>{if(e.target.id==='pick'){peSel=e.target.value;paint()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab){cur=b.dataset.tab;try{location.hash=cur}catch(_){}}
   else if(b.dataset.team)rkTeam=b.dataset.team;
   else if(b.dataset.seg)rkMode[b.dataset.seg]=b.dataset.v;
   else if(b.dataset.tm)tmSel=b.dataset.tm;
+  else if(b.dataset.tr)trMetric=b.dataset.tr;
+  else if(b.dataset.yr)trYear=b.dataset.yr;
   else return;
   paint();
 });
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){cur=h;paint()}});
-paint();
+scopeSelect();paint();
 </script>
 </body>
 </html>
